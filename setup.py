@@ -1,16 +1,20 @@
 from setuptools import setup, find_packages
 
-requirements = [
-    "matplotlib",
-    "networkx",
-    "pytesseract",
-    "Pillow"
-]
+with open('VERSION', encoding='utf-8') as version_file:
+    version = version_file.read().strip()
+
+ocr_requirements = ["Pillow", "pytesseract"]
+graph_requirements = ["matplotlib", "networkx"]
+
 setup(
     name='sanskrit-grammar',
-    version='0.5.0',
+    version=version,
     packages=find_packages(exclude=["tests", "tests.*"]),
-    install_requires=requirements,  # <- use the requirements here
+    extras_require={
+        "ocr": ocr_requirements,
+        "graph": graph_requirements,
+        "all": ocr_requirements + graph_requirements,
+    },
     author='Saurabh Chandra Patel',
     author_email='vsaurabhaec@gmail.com',
     description='Python module provides functions to handle and manipulate various aspects of Sanskrit grammar, including word generation, prefixes etc',
@@ -21,5 +25,5 @@ setup(
         'Programming Language :: Python :: 3',
         'License :: OSI Approved :: MIT License',
     ],
-    python_requires='>=3.6',
+    python_requires='>=3.9',
 )

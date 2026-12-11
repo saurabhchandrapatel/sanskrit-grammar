@@ -1,21 +1,55 @@
+import os
+import sys
 import sqlite3
 import re
 import json
 import logging
+from pathlib import Path
 from typing import List, Dict, Optional, Union, Any
 
 # Enhanced logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s: %(message)s')
 logger = logging.getLogger(__name__)
 
-# Database setup (Stores Sanskrit words and Hindi glosses)
-DB_NAME = "sanskrit_hindi_dict.db"
-DICTIONARY_FILE = "comprehensive_sanskrit_dictionary.json"
+def _default_data_directory():
+    configured_directory = os.environ.get("SANSKRIT_GRAMMAR_DATA_DIR")
+    if configured_directory:
+        return Path(configured_directory).expanduser().resolve()
+
+    if os.name == "nt":
+        base_directory = Path(
+            os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")
+        )
+    elif sys.platform == "darwin":
+        base_directory = Path.home() / "Library" / "Application Support"
+    else:
+        base_directory = Path(
+            os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")
+        )
+    return (base_directory / "sanskrit-grammar").expanduser().resolve()
+
+
+def _configured_path(environment_variable, default_path):
+    configured_path = os.environ.get(environment_variable)
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return default_path
+
+
+DATA_DIRECTORY = _default_data_directory()
+DB_NAME = _configured_path(
+    "SANSKRIT_GRAMMAR_DB_PATH", DATA_DIRECTORY / "sanskrit_hindi_dict.db"
+)
+DICTIONARY_FILE = _configured_path(
+    "SANSKRIT_GRAMMAR_DICTIONARY_PATH",
+    DATA_DIRECTORY / "comprehensive_sanskrit_dictionary.json",
+)
 
 def initialize_database():
     """
     Initialize SQLite database with enhanced schema for Sanskrit-Hindi word mappings.
     """
+    Path(DB_NAME).expanduser().parent.mkdir(parents=True, exist_ok=True)
     try:
         conn = sqlite3.connect(DB_NAME)
         cursor = conn.cursor()

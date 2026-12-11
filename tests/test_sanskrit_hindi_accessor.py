@@ -4,6 +4,8 @@ import json
 import sqlite3
 import sys
 import tempfile
+from pathlib import Path
+from unittest.mock import patch
 
 # Add the parent directory to Python path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -44,6 +46,14 @@ class TestSanskritHindiAccessor(unittest.TestCase):
     def setUp(self):
         """Initialize database before each test."""
         initialize_database()
+
+    def test_database_initialization_creates_parent_directory(self):
+        accessor = sys.modules['sanskrit_grammar.sanskrit_hindi_accessor']
+        with tempfile.TemporaryDirectory() as temp_dir:
+            database_path = Path(temp_dir) / "nested" / "dictionary.db"
+            with patch.object(accessor, "DB_NAME", database_path):
+                initialize_database()
+            self.assertTrue(database_path.is_file())
 
     def tearDown(self):
         """Clean up after each test."""

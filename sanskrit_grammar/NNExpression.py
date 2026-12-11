@@ -1,6 +1,4 @@
 import re
-import matplotlib.pyplot as plt
-import networkx as nx
 
 # Basic segments in a Navya Nyaya expression
 segments = ['धर्म', 'अर्थ', 'काम', 'मोक्ष', 'सिद्धान्त', 'विवेचन', 'किञ्च', 'न']
@@ -46,6 +44,15 @@ def render_graph(parsed_expression):
     Render the graphical representation of the parsed expression.
     Uses NetworkX to create a directed graph and Matplotlib for visualization.
     """
+    try:
+        import matplotlib.pyplot as plt
+        import networkx as nx
+    except ImportError as exc:
+        raise ImportError(
+            "Graph rendering requires the optional dependencies; install them with "
+            "`pip install sanskrit-grammar[graph]`."
+        ) from exc
+
     G = nx.DiGraph()
 
     G.add_node('Expression')

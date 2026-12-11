@@ -1,3 +1,9 @@
+"""Legacy illustrative snippets; this file is not a runnable test or script.
+
+The snippets have historical API and external OCR/image dependencies and are
+retained for reference rather than executed as one workflow.
+"""
+
 from sanskrit_grammar import generate_word_with_upasarga_and_pratyaya
 
 # Example Usage
@@ -189,6 +195,7 @@ print(identify_pratyaya("पुरुषत्व"))  # Expected: "त्व"
 
 from sanskrit_grammar.NNExpression import segment_nn_expression
 from sanskrit_grammar.NNExpression import parse_nn_expression
+from sanskrit_grammar.NNExpression import render_graph
 
 
 # Example usage

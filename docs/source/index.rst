@@ -20,6 +20,27 @@ You can install the package using pip:
 
    pip install sanskrit-grammar
 
+Optional features can be installed separately:
+
+.. code-block:: bash
+
+   pip install "sanskrit-grammar[ocr]"    # OCR support
+   pip install "sanskrit-grammar[graph]"  # Expression graph rendering
+   pip install "sanskrit-grammar[all]"    # All optional features
+
+Dictionary storage
+------------------
+
+The SQLite database and optional JSON dictionary are stored in the user's
+application data directory by default (for example, ``%LOCALAPPDATA%`` on
+Windows, ``~/Library/Application Support`` on macOS, or ``$XDG_DATA_HOME`` on
+Linux). Set these environment variables before importing the accessor module
+to customize the paths:
+
+* ``SANSKRIT_GRAMMAR_DATA_DIR`` sets the base directory for both files.
+* ``SANSKRIT_GRAMMAR_DB_PATH`` overrides the SQLite database path.
+* ``SANSKRIT_GRAMMAR_DICTIONARY_PATH`` overrides the JSON dictionary path.
+
 Quick Examples
 --------------
 
@@ -48,6 +69,10 @@ Contents
    modules/morphological_analyzer
    modules/stem_generator
    modules/ashtadhyayi_simulator
+   modules/NNExpression
+   modules/morphology
+   modules/samasa
+   modules/sanskrit_hindi_accessor
 
 API Reference
 ------------
@@ -56,11 +81,10 @@ API Reference
    :maxdepth: 2
    
    api/sandhi
-   api/sandhi_transformer
-   api/upasarga_pratyaya
    api/morphological_analyzer
    api/stem_generator
    api/ashtadhyayi_simulator
+   api/package
 
 Indices and tables
 ==================

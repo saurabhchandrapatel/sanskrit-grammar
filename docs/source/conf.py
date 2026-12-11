@@ -1,11 +1,13 @@
 # Configuration file for the Sphinx documentation builder.
 
 # -- Project information -----------------------------------------------------
+from pathlib import Path
+
 project = 'Sanskrit Grammar'
 copyright = '2025, Saurabh Patel'
 author = 'Saurabh Patel'
-version = '0.3.0'
-release = '0.3.0'
+version = (Path(__file__).resolve().parents[2] / 'VERSION').read_text(encoding='utf-8').strip()
+release = version
 
 # -- General configuration ---------------------------------------------------
 extensions = [
@@ -21,7 +23,6 @@ exclude_patterns = []
 
 # -- Options for HTML output -------------------------------------------------
 html_theme = 'sphinx_rtd_theme'
-html_static_path = ['_static']
 
 # -- Extension configuration ------------------------------------------------
 autodoc_member_order = 'bysource'

@@ -1,6 +1,7 @@
+import logging
 import re
-import pytesseract
-from PIL import Image
+
+logger = logging.getLogger(__name__)
 
 """
 Sanskrit grammar, or **Vyākaraṇa** (व्याकरण), is one of the six traditional Vedanga disciplines in Hinduism. It provides the rules for constructing words, sentences, and understanding their meanings. Here are some of the key concepts in Sanskrit grammar:
@@ -599,27 +600,41 @@ def ocr_text_reaction(image_path):
 
     Returns:
     str: The extracted text from the image.
+
+    Image-loading and Tesseract failures are logged and re-raised.
     """
     try:
-        # Open the image using PIL
-        img = Image.open(image_path)
+        import pytesseract
+        from PIL import Image
+    except ImportError as exc:
+        raise ImportError(
+            "OCR support requires the optional dependencies; install them with "
+            "`pip install sanskrit-grammar[ocr]`."
+        ) from exc
 
-        # Perform OCR using Tesseract
-        extracted_text = pytesseract.image_to_string(img)
+    try:
+        with Image.open(image_path) as img:
+            extracted_text = pytesseract.image_to_string(img)
+    except pytesseract.TesseractNotFoundError:
+        logger.exception(
+            "Tesseract executable not found while processing image %r", image_path
+        )
+        raise
+    except pytesseract.TesseractError:
+        logger.exception("Tesseract failed while processing image %r", image_path)
+        raise
+    except (OSError, TypeError, ValueError):
+        logger.exception("Unable to read OCR image %r", image_path)
+        raise
 
-        # Reacting based on extracted text
-        print(f"Extracted Text: {extracted_text}")
+    print(f"Extracted Text: {extracted_text}")
 
-        # Example reaction: Check if certain keywords are found in the text
-        if "hello" in extracted_text.lower():
-            return "Hi! How can I assist you today?"
-        elif "thank you" in extracted_text.lower():
-            return "You're welcome!"
-        else:
-            return "Text extracted successfully!"
-
-    except Exception as e:
-        return f"Error processing the image: {str(e)}"
+    if "hello" in extracted_text.lower():
+        return "Hi! How can I assist you today?"
+    elif "thank you" in extracted_text.lower():
+        return "You're welcome!"
+    else:
+        return "Text extracted successfully!"
 
 def generate_samasa(word1, word2, samasa_type):
     """

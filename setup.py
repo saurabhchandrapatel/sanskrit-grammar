@@ -8,8 +8,8 @@ requirements = [
 ]
 setup(
     name='sanskrit-grammar',
-    version='0.4.0',
-    packages=find_packages(),
+    version='0.5.0',
+    packages=find_packages(exclude=["tests", "tests.*"]),
     install_requires=requirements,  # <- use the requirements here
     author='Saurabh Chandra Patel',
     author_email='vsaurabhaec@gmail.com',

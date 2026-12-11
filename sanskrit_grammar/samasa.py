@@ -1,5 +1,8 @@
 """
-Handles word compounding (समास) and splitting in Sanskrit.
+Handles word compounding (समास) in Sanskrit.
+
+Compound splitting is unavailable until dictionary-backed reverse-Sandhi
+analysis is implemented.
 
 This module implements the major types of Sanskrit compounds:
 1. अव्ययीभाव - Avyayībhāva (Adverbial)
@@ -238,18 +241,12 @@ def form_samasa(word1: str, word2: str, samasa_type: str) -> str:
 
 def split_samasa(compound: str) -> list:
     """
-    Attempts to split a compound word into its constituent parts.
-    This is a complex task that requires understanding of word stems and sandhi rules.
-    
-    Args:
-        compound (str): The compound word to split
-        
-    Returns:
-        list: Possible constituent words
+    Reserved API for compound splitting, which is not yet implemented.
+
+    Raises:
+        NotImplementedError: A dictionary-backed reverse-Sandhi analyzer is
+            required to return reliable constituent words.
     """
-    # TODO: Implement reverse sandhi analysis
-    # This requires:
-    # 1. Identifying potential split points
-    # 2. Applying reverse sandhi rules
-    # 3. Validating resulting words against a dictionary
-    pass
+    raise NotImplementedError(
+        "Compound splitting requires a dictionary-backed reverse-Sandhi analyzer"
+    )

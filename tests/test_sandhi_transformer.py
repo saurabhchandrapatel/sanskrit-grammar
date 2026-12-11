@@ -15,7 +15,8 @@ class TestSandhiTransformer(unittest.TestCase):
             ("अ", "उ", "ओ"),
             ("इ", "अ", "या"),
             ("उ", "अ", "वा"),
-            ("क", "ख", "ख")  # Non-vowel combination
+            ("ए", "इ", None),
+            ("क", "ख", None)
         ]
         
         for first_vowel, second_vowel, expected in test_cases:
@@ -27,10 +28,11 @@ class TestSandhiTransformer(unittest.TestCase):
         """Test nasalization Sandhi rules."""
         test_cases = [
             # Prefix ending with म्
-            ("सम्", "कृ", "सङ्कृ"),   # Before ka_varga
-            ("सम्", "चल", "सञ्चल"),  # Before ca_varga
+            ("सम्", "कृ", "सङ्कृ"),       # Before ka_varga
+            ("सम्", "चल", "सञ्चल"),      # Before ca_varga
             ("सम्", "टीका", "सण्टीका"),  # Before ta_varga
-            ("सम्", "पाठ", "संपाठ")   # Before pa_varga
+            ("सम्", "पाठ", "संपाठ"),      # Before pa_varga
+            ("अनुसम्", "पाठ", "अनुसंपाठ")
         ]
         
         for prefix, word, expected in test_cases:
@@ -60,6 +62,18 @@ class TestSandhiTransformer(unittest.TestCase):
                 "consonants": ["ग", "च", "छ"],
                 "potential_roots": []
             }),
+            ("कृ", {
+                "original_word": "कृ",
+                "vowels": ["ऋ"],
+                "consonants": ["क"],
+                "potential_roots": []
+            }),
+            ("ऋक", {
+                "original_word": "ऋक",
+                "vowels": ["ऋ"],
+                "consonants": ["क"],
+                "potential_roots": []
+            }),
             ("राम", {
                 "original_word": "राम",
                 "vowels": ["आ"],
@@ -71,7 +85,6 @@ class TestSandhiTransformer(unittest.TestCase):
         for word, expected in test_cases:
             result = SandhiTransformer.analyze_word_structure(word)
 
-            print(result, expected)
             # Compare specific keys
             for key in expected.keys():
                 self.assertEqual(result[key], expected[key], 

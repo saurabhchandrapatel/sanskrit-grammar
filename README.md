@@ -57,6 +57,29 @@ print(sanskrit_grammar.generate_sanskrit_word("धार", "प्र", "-त्
 # Output: प्रधारत्र
 ```
 
+### Morphological analysis
+
+The analyzer uses a small built-in sample of roots, prefixes, and suffixes.
+`analyze_sanskrit_word()` returns a dictionary with Sanskrit keys for valid
+Devanagari input, and `{}` for empty or non-Devanagari input:
+
+```python
+from sanskrit_grammar.morphological_analyzer import (
+    analyze_sanskrit_word,
+    identify_pratyaya,
+)
+
+print(analyze_sanskrit_word("प्रगच्छति"))
+# {'शब्द': 'प्रगच्छति', 'धातु': 'गम्', 'प्रत्यय': 'ति',
+#  'उपसर्ग': 'प्र', 'अतिरिक्त_प्रत्यय': None}
+
+print(identify_pratyaya("करोति"))
+# ति
+```
+
+`identify_pratyaya()` returns the matching suffix as a string, or `None` when
+no known suffix is found.
+
 ---
 
 ### Features:

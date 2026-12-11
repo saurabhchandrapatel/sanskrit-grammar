@@ -5,6 +5,7 @@ class TestSandhi(unittest.TestCase):
     def test_vowel_sandhi(self):
         # Test vowel sandhi combinations
         self.assertEqual(apply_vowel_sandhi('राम', 'इति'), 'रामेति')
+        self.assertEqual(apply_vowel_sandhi('का', 'इति'), 'केति')
         self.assertEqual(apply_vowel_sandhi('देव', 'आलय'), 'देवालय')
         
     def test_consonant_sandhi(self):
@@ -18,11 +19,15 @@ class TestSandhi(unittest.TestCase):
         self.assertEqual(sandhi_handler('देव', 'आलय'), 'देवालय')
 
     def test_invalid_inputs(self):
-        # Test handling of invalid inputs
-        with self.assertRaises(IndexError):
+        # Empty operands are rejected consistently by all public handlers.
+        with self.assertRaises(ValueError):
             sandhi_handler('', 'word')
-        with self.assertRaises(IndexError):
+        with self.assertRaises(ValueError):
             sandhi_handler('word', '')
+        with self.assertRaises(ValueError):
+            apply_vowel_sandhi('', 'अ')
+        with self.assertRaises(ValueError):
+            apply_consonant_sandhi('अ', '')
 
 if __name__ == '__main__':
     unittest.main()

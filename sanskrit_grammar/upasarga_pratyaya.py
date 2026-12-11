@@ -194,23 +194,30 @@ class SandhiTransformer:
     VOWELS = {
         "short": ["अ", "इ", "उ"],
         "long": ["आ", "ई", "ऊ"],
-        "diphthong": ["ए", "ऐ", "ओ", "औ"]
+        "diphthong": ["ए", "ऐ", "ओ", "औ"],
+        "vocalic": ["ऋ", "ॠ", "ऌ", "ॡ"]
     }
+    VOWEL_SIGNS = {
+        "ा": "आ", "ि": "इ", "ी": "ई", "ु": "उ", "ू": "ऊ",
+        "ृ": "ऋ", "ॄ": "ॠ", "ॢ": "ऌ", "ॣ": "ॡ", "े": "ए",
+        "ै": "ऐ", "ो": "ओ", "ौ": "औ"
+    }
+    VIRAMA = "्"
 
     @classmethod
     def apply_vowel_sandhi(cls, first_vowel: str, second_vowel: str) -> Optional[str]:
         """
-        Apply vowel combination rules.
+        Apply a configured vowel combination, or return None if unsupported.
         
         Args:
             first_vowel (str): First vowel in combination
             second_vowel (str): Second vowel in combination
         
         Returns:
-            Optional[str]: Transformed vowel combination or None
+            Optional[str]: Transformed vowel combination, or None if no rule exists
         """
         vowel_key = f"{first_vowel} + {second_vowel}"
-        return cls.SANDHI_RULES["vowel_sandhi"].get(vowel_key, second_vowel)
+        return cls.SANDHI_RULES["vowel_sandhi"].get(vowel_key)
 
     @classmethod
     def apply_consonant_sandhi(cls, prefix: str, word: str) -> str:
@@ -226,17 +233,15 @@ class SandhiTransformer:
         """
         # Detailed Sandhi transformation logic
         if prefix.endswith("म्"):
-            # Nasalization rules
             for varga, consonants in cls.CONSONANT_GROUPS["sparsha"].items():
                 if word[0] in consonants:
                     nasalization_map = {
-                        "ka_varga": "सङ्",
-                        "ca_varga": "सञ्",
-                        "ta_varga": "सण्",
-                        "pa_varga": "संप्"
+                        "ka_varga": "ङ्",
+                        "ca_varga": "ञ्",
+                        "ta_varga": "ण्",
+                        "pa_varga": "ं"
                     }
-                    prefix = nasalization_map.get(varga, "सम्")
-                    break
+                    return prefix[:-2] + nasalization_map[varga] + word
         
         # Visarga and other complex transformations
         if prefix.endswith("ः"):
@@ -263,19 +268,6 @@ class SandhiTransformer:
             "potential_roots": []
         }
         
-        # Comprehensive vowel identification
-        VOWELS = ["अ", "आ", "इ", "ई", "उ", "ऊ", "ए", "ऐ", "ओ", "औ"]
-        
-        # Find the first long or short vowel in the word
-        for char in word:
-            if char in VOWELS:
-                analysis["vowels"] = [char]
-                break
-        
-        # If no vowel found, default to अ
-        if not analysis["vowels"]:
-            analysis["vowels"] = ["अ"]
-        
         # Comprehensive consonant identification
         all_consonants = []
         for group in cls.CONSONANT_GROUPS.values():
@@ -283,6 +275,26 @@ class SandhiTransformer:
                 all_consonants.extend([c for sublist in group.values() for c in sublist])
             else:
                 all_consonants.extend(group)
+
+        vowels = [vowel for group in cls.VOWELS.values() for vowel in group]
+        for index, char in enumerate(word):
+            if char in vowels:
+                analysis["vowels"] = [char]
+                break
+            if char in cls.VOWEL_SIGNS:
+                analysis["vowels"] = [cls.VOWEL_SIGNS[char]]
+                break
+            if char in all_consonants:
+                next_char = word[index + 1] if index + 1 < len(word) else None
+                if next_char in cls.VOWEL_SIGNS:
+                    analysis["vowels"] = [cls.VOWEL_SIGNS[next_char]]
+                    break
+                if next_char != cls.VIRAMA:
+                    analysis["vowels"] = ["अ"]
+                    break
+
+        if not analysis["vowels"]:
+            analysis["vowels"] = ["अ"]
         
         for char in word:
             if char in all_consonants:

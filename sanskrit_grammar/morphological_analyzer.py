@@ -1,5 +1,3 @@
-import re
-
 # Sample dictionary of Sanskrit roots (धातु) with possible suffixes
 SANSKRIT_DHATUS = {
     "गम्": ["ति", "तः", "न्ति", "सि", "थः", "थ", "मि", "वः", "मः"],  # Example conjugations for "गम्" (to go)
@@ -61,26 +59,49 @@ DHATU_PRATYAYA_LIST = [
 PRATYAYA_LIST = KRIT_PRATYAYA_LIST + TADDHITA_PRATYAYA_LIST + SARVANAMA_PRATYAYA_LIST + VIBHAKTI_PRATYAYA_LIST + SANDHI_PRATYAYA_LIST + DHATU_PRATYAYA_LIST
 
 
+def _is_devanagari_word(word):
+    devanagari_letters = (
+        '\u0904' <= char <= '\u0939'
+        or '\u0958' <= char <= '\u095f'
+        or '\u0978' <= char <= '\u097f'
+        for char in word
+    )
+    return bool(word) and all('\u0900' <= char <= '\u097f' for char in word) and any(devanagari_letters)
+
+
 def identify_pratyaya(word):
     """
-    Identify the suffix (Pratyaya) in a given Sanskrit word.
+    Return the longest known suffix in a Devanagari word, or None if absent.
     """
-    for pratyaya in PRATYAYA_LIST:
+    if not isinstance(word, str):
+        raise TypeError("word must be a string")
+    if not _is_devanagari_word(word):
+        return None
+
+    for pratyaya in sorted(PRATYAYA_LIST, key=len, reverse=True):
         if word.endswith(pratyaya):
             return pratyaya
     return None
 
 def analyze_sanskrit_word(word):
     """
-    Sanskrit Morphological Analyzer: Identifies root, suffix, prefix
-    and grammatical features of a given Sanskrit word.
+    Analyze a Devanagari word using the module's sample root and suffix lists.
+
+    Returns a dictionary with Sanskrit keys, or an empty dictionary for empty
+    or non-Devanagari input.
     """
+    if not isinstance(word, str):
+        raise TypeError("word must be a string")
+    if not _is_devanagari_word(word):
+        return {}
+
+    original_word = word
     root = None
     suffix = None
     prefix = None
 
     # Checking for Upasarga (Prefix)
-    for upasarga in UPASARGA_LIST:
+    for upasarga in sorted(UPASARGA_LIST, key=len, reverse=True):
         if word.startswith(upasarga):
             prefix = upasarga
             word = word[len(upasarga):]  # Remove the prefix
@@ -104,10 +125,10 @@ def analyze_sanskrit_word(word):
             break
 
     return {
-        "word": word,
-        "root": root,
-        "suffix": suffix,
-        "prefix": prefix,
-        "additional_suffix": additional_suffix
+        "शब्द": original_word,
+        "धातु": root,
+        "प्रत्यय": suffix,
+        "उपसर्ग": prefix,
+        "अतिरिक्त_प्रत्यय": additional_suffix
     }
 

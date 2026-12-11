@@ -587,7 +587,7 @@ def generate_sanskrit_word(dhatu, lakara, purusha, vachana, pada):
     return generated_word_with_sandhi
 
 def ocr_text_reaction(image_path):
-    """
+    r"""
     This function performs OCR on the image and returns the text extracted from it.
     It can react to the extracted text based on specific conditions or triggers.
     # You may need to specify the path to the tesseract executable if it's not in your PATH

@@ -18,17 +18,14 @@ class TestUpasargaPratyaya(unittest.TestCase):
         """Test adding valid upasargas with Sandhi rules."""
         test_cases = [
             ("गम्", "प्र", "प्रगम्"),  # Simple prefix
-            ("कृ", "सम्", "सम्ङ्ृ"),   # Nasalization Sandhi
+            ("कृ", "सम्", "सङ्कृ"),   # Nasalization Sandhi
             ("पा", "अभि", "अभिपा")   # Vowel starting word
         ]
         
         for word, upasarga, expected in test_cases:
             result = add_upasarga(word, upasarga)
-            self.assertTrue(
-                result == expected or 
-                result.startswith(upasarga) and result.endswith(word),
-                f"Failed for word={word}, upasarga={upasarga}, result={result}"
-            )
+            self.assertEqual(result, expected,
+                f"Failed for word={word}, upasarga={upasarga}")
 
     def test_add_upasarga_invalid(self):
         """Test adding invalid upasargas."""

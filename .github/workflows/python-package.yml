@@ -27,8 +27,11 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        python -m pip install flake8 pytest
-        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        python -m pip install -e . pytest pytest-cov flake8
+    - name: Build wheel and verify package contents
+      run: |
+        python -m pip wheel --no-deps --wheel-dir dist .
+        python -c "import glob, zipfile; wheel_path=glob.glob('dist/*.whl')[0]; members=zipfile.ZipFile(wheel_path).namelist(); assert any(member.startswith('sanskrit_grammar/') for member in members), 'package files missing from wheel'; assert not any(member.startswith('tests/') for member in members), 'tests package included in wheel'; print('Wheel contents verified')"
     - name: Lint with flake8
       run: |
         # stop the build if there are Python syntax errors or undefined names

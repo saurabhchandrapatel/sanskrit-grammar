@@ -132,6 +132,7 @@ def finalize_case_and_gender(component, case="nominative", gender="masculine", n
 
 # Main function to generate the compound
 def generate_sanskrit_compound(paraphrase):
+    """Build a Sanskrit compound by applying its configured formation stages."""
     # Step 1: Get the components from the paraphrase
     component1 = paraphrase["first_component"]
     component2 = paraphrase["second_component"]

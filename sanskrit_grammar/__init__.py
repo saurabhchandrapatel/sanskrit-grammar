@@ -378,6 +378,7 @@ def detect_tense_and_pada(word):
 
 # Sanskrit Verb Conjugation Generator
 def _coerce_lakara(lakara):
+    """Convert a lakara enum, Sanskrit label, or alias to its enum value."""
     if isinstance(lakara, Lakara):
         return lakara
     aliases = {
@@ -402,6 +403,7 @@ def _coerce_lakara(lakara):
 
 
 def _coerce_pada(pada):
+    """Convert a pada enum, Sanskrit label, or short alias to its enum value."""
     if isinstance(pada, Pada):
         return pada
     aliases = {
@@ -419,6 +421,7 @@ def _coerce_pada(pada):
 
 
 def _coerce_purusha(purusha):
+    """Convert a Sanskrit person label or enum to its canonical enum value."""
     if isinstance(purusha, Purusha):
         return purusha
     aliases = {
@@ -438,6 +441,7 @@ def _coerce_purusha(purusha):
 
 
 def _coerce_vacana(vachana):
+    """Convert a Sanskrit number label or alias to its canonical enum value."""
     if isinstance(vachana, Vacana):
         return vachana
     aliases = {
@@ -457,6 +461,7 @@ def _coerce_vacana(vachana):
 
 
 def _resolve_dhatu_profile(dhatu, pada, profile):
+    """Validate a dhatu profile against the requested root and pada."""
     if not isinstance(profile, DhatuSpec):
         raise TypeError("profile must be a DhatuSpec")
     spec = profile

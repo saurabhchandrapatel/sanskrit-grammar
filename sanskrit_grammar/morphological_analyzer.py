@@ -60,6 +60,7 @@ PRATYAYA_LIST = KRIT_PRATYAYA_LIST + TADDHITA_PRATYAYA_LIST + SARVANAMA_PRATYAYA
 
 
 def _is_devanagari_word(word):
+    """Return whether a non-empty string contains only Devanagari characters."""
     devanagari_letters = (
         '\u0904' <= char <= '\u0939'
         or '\u0958' <= char <= '\u095f'

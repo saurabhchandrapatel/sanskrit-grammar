@@ -12,6 +12,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s: %(m
 logger = logging.getLogger(__name__)
 
 def _default_data_directory():
+    """Choose the platform-specific writable directory for package data."""
     configured_directory = os.environ.get("SANSKRIT_GRAMMAR_DATA_DIR")
     if configured_directory:
         return Path(configured_directory).expanduser().resolve()
@@ -30,6 +31,7 @@ def _default_data_directory():
 
 
 def _configured_path(environment_variable, default_path):
+    """Resolve a configured path override or use its supplied default."""
     configured_path = os.environ.get(environment_variable)
     if configured_path:
         return Path(configured_path).expanduser().resolve()

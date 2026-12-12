@@ -84,6 +84,7 @@ _NATVA_ENDINGS = {"ेन": "ेण", "ानाम्": "ाणाम्"}
 
 
 def _normalize_linga(linga: str | Linga) -> Linga:
+    """Resolve a gender enum or accepted string alias to its canonical value."""
     if isinstance(linga, Linga):
         return linga
     if isinstance(linga, str):
@@ -94,6 +95,7 @@ def _normalize_linga(linga: str | Linga) -> Linga:
 
 
 def _get_stem(pratipadika: str, linga: Linga) -> str:
+    """Validate a supported stem shape and remove ā from feminine ā-stems."""
     if not isinstance(pratipadika, str):
         raise TypeError("pratipadika must be a string")
     word = pratipadika.strip()
@@ -111,6 +113,7 @@ def _get_stem(pratipadika: str, linga: Linga) -> str:
 
 
 def _apply_natva(stem: str, ending: str) -> str:
+    """Retroflex an ending's न when the stem triggers ṇatva without blockers."""
     transformed_ending = _NATVA_ENDINGS.get(ending)
     if transformed_ending is None:
         return ending

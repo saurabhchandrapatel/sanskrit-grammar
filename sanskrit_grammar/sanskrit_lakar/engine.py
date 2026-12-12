@@ -274,17 +274,20 @@ def _derive_ardhadhatuka_base(spec: DhatuSpec) -> str:
 
 
 def _derive_lrit_stem(spec: DhatuSpec) -> str:
+    """Build the future stem from root-specific or regular ardhadhatuka data."""
     base = spec.future_base or _derive_ardhadhatuka_base(spec)
     return apply_shatva_to_sya(base)
 
 
 def _derive_lut_base(spec: DhatuSpec) -> str:
+    """Choose the periphrastic-future base for a dhatu."""
     if spec.lut_base:
         return spec.lut_base
     return _derive_ardhadhatuka_base(spec)
 
 
 def _derive_lit_form(spec: DhatuSpec, purusha: Purusha, vacana: Vacana) -> str:
+    """Generate the perfect form, using configured stems or basic reduplication."""
     # Gana 10 Churadi uses periphrastic Lit (आम + आस)
     if spec.gana == Gana.CHURADI:
         a_stem = _derive_sarvadhatuka_a_stem(spec)
@@ -343,6 +346,7 @@ def _conjugate_lit_simple(
     purusha: Purusha,
     vacana: Vacana,
 ) -> str:
+    """Join perfect strong or weak stems with the selected person-number ending."""
     if pada == Pada.PARASMAIPADA:
         if purusha == Purusha.PRATHAMA and vacana == Vacana.EKAVACHANA:
             return compose(decompose(strong) + (["औ"] if ends_in_aa and not strong.endswith("औ") else ["अ"])) if not strong.endswith(("अ", "आ", "औ")) else strong

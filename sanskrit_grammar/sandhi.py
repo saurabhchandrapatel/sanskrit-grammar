@@ -36,6 +36,7 @@ VIRAMA = '्'
 
 
 def _validate_words(word1, word2):
+    """Ensure both inputs to a sandhi operation are non-empty strings."""
     if not isinstance(word1, str) or not isinstance(word2, str):
         raise TypeError("Sandhi inputs must be strings")
     if not word1 or not word2:

@@ -5,6 +5,7 @@ segments = ['धर्म', 'अर्थ', 'काम', 'मोक्ष', 'स
 
 # Function to segment the Navya Nyaya expression
 def segment_nn_expression(expression):
+    """Bracket recognized Navya Nyaya segments and return the segments found."""
     expression = expression.strip()
     segments_found = []
 
@@ -17,6 +18,7 @@ def segment_nn_expression(expression):
 
 # Function to parse the Navya Nyaya expression
 def parse_nn_expression(expression):
+    """Extract recognized quantifiers and terms from a Navya Nyaya expression."""
     expression = expression.strip()
     parsed_structure = {}
 

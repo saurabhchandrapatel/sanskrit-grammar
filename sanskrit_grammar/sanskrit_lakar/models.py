@@ -23,6 +23,7 @@ class Lakara(str, Enum):
 
     @property
     def english_name(self) -> str:
+        """Return the English tense or mood label for this lakara."""
         return {
             Lakara.LAT: "Present (Lat)",
             Lakara.LRIT: "Simple Future (Lrit)",

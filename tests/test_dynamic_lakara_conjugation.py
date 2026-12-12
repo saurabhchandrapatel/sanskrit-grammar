@@ -10,6 +10,7 @@ from sanskrit_grammar import (
     Vacana,
     conjugate,
     conjugate_all_lakaras,
+    conjugate_table,
     conjugate_verb,
     conjugate_verb_all_lakaras,
     generate_sanskrit_word,
@@ -51,6 +52,50 @@ class TestDynamicLakaraConjugation(unittest.TestCase):
             "पठति",
         )
         self.assertEqual(len(conjugate_all_lakaras(spec)), len(ALL_LAKARAS))
+
+    def test_five_core_lakaras_match_path_paradigms(self):
+        spec = make_dhatu(
+            "पठ्",
+            gana=Gana.BHVADI,
+            pada=Pada.PARASMAIPADA,
+            it_status=ItStatus.SET,
+        )
+        persons = (Purusha.PRATHAMA, Purusha.MADHYAMA, Purusha.UTTAMA)
+        numbers = (Vacana.EKAVACHANA, Vacana.DVIVACHANA, Vacana.BAHUVACHANA)
+        expected = {
+            Lakara.LAT: (
+                ("पठति", "पठतः", "पठन्ति"),
+                ("पठसि", "पठथः", "पठथ"),
+                ("पठामि", "पठावः", "पठामः"),
+            ),
+            Lakara.LANG: (
+                ("अपठत्", "अपठताम्", "अपठन्"),
+                ("अपठः", "अपठतम्", "अपठत"),
+                ("अपठम्", "अपठाव", "अपठाम"),
+            ),
+            Lakara.LRIT: (
+                ("पठिष्यति", "पठिष्यतः", "पठिष्यन्ति"),
+                ("पठिष्यसि", "पठिष्यथः", "पठिष्यथ"),
+                ("पठिष्यामि", "पठिष्यावः", "पठिष्यामः"),
+            ),
+            Lakara.LOT: (
+                ("पठतु", "पठताम्", "पठन्तु"),
+                ("पठ", "पठतम्", "पठत"),
+                ("पठानि", "पठाव", "पठाम"),
+            ),
+            Lakara.VIDHILING: (
+                ("पठेत्", "पठेताम्", "पठेयुः"),
+                ("पठेः", "पठेतम्", "पठेत"),
+                ("पठेयम्", "पठेव", "पठेम"),
+            ),
+        }
+
+        for lakara, expected_rows in expected.items():
+            with self.subTest(lakara=lakara.value):
+                table = conjugate_table(spec, lakara)
+                for purusha, expected_forms in zip(persons, expected_rows):
+                    actual_forms = tuple(table[purusha][vacana] for vacana in numbers)
+                    self.assertEqual(actual_forms, expected_forms)
 
     def test_existing_apis_accept_metadata_specs(self):
         spec = get_dhatu("भू")

@@ -1,5 +1,23 @@
 import logging
 import re
+from .sanskrit_lakar import (
+    ALL_LAKARAS,
+    DhatuSpec,
+    Gana,
+    ItStatus,
+    Lakara,
+    Pada,
+    Purusha,
+    Vacana,
+    conjugate,
+    conjugate_all_lakaras,
+    conjugate_table,
+    get_dhatu,
+    identify_form,
+    list_dhatus,
+    make_dhatu,
+    SCHOOL_LAKARAS,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -359,7 +377,98 @@ def detect_tense_and_pada(word):
     return "Tense and Pada not identified."
 
 # Sanskrit Verb Conjugation Generator
-def conjugate_verb(dhatu, lakara, pada):
+def _coerce_lakara(lakara):
+    if isinstance(lakara, Lakara):
+        return lakara
+    aliases = {
+        "lat": Lakara.LAT,
+        "lit": Lakara.LIT,
+        "lut": Lakara.LUT,
+        "lrit": Lakara.LRIT,
+        "lot": Lakara.LOT,
+        "lang": Lakara.LANG,
+        "ling": Lakara.VIDHILING,
+        "vidhiling": Lakara.VIDHILING,
+        "lung": Lakara.LUNG,
+        "lring": Lakara.LRING,
+        "ashirling": Lakara.ASHIRLING,
+    }
+    if isinstance(lakara, str) and lakara in aliases:
+        return aliases[lakara]
+    try:
+        return Lakara(lakara)
+    except (TypeError, ValueError):
+        raise ValueError("Unsupported lakara: {!r}".format(lakara))
+
+
+def _coerce_pada(pada):
+    if isinstance(pada, Pada):
+        return pada
+    aliases = {
+        "p": Pada.PARASMAIPADA,
+        "a": Pada.ATMANEPADA,
+        "parasmaipada": Pada.PARASMAIPADA,
+        "atmanepada": Pada.ATMANEPADA,
+    }
+    if isinstance(pada, str) and pada in aliases:
+        return aliases[pada]
+    try:
+        return Pada(pada)
+    except (TypeError, ValueError):
+        raise ValueError("Unsupported pada: {!r}".format(pada))
+
+
+def _coerce_purusha(purusha):
+    if isinstance(purusha, Purusha):
+        return purusha
+    aliases = {
+        "प्रथम": Purusha.PRATHAMA,
+        "प्रथमपुरुष": Purusha.PRATHAMA,
+        "मध्यम": Purusha.MADHYAMA,
+        "मध्यमपुरुष": Purusha.MADHYAMA,
+        "उत्तम": Purusha.UTTAMA,
+        "उत्तमपुरुष": Purusha.UTTAMA,
+    }
+    if isinstance(purusha, str) and purusha in aliases:
+        return aliases[purusha]
+    try:
+        return Purusha(purusha)
+    except (TypeError, ValueError):
+        raise ValueError("Unsupported purusha: {!r}".format(purusha))
+
+
+def _coerce_vacana(vachana):
+    if isinstance(vachana, Vacana):
+        return vachana
+    aliases = {
+        "एकवचनम्": Vacana.EKAVACHANA,
+        "द्विवचनम्": Vacana.DVIVACHANA,
+        "बहुवचनम्": Vacana.BAHUVACHANA,
+        "singular": Vacana.EKAVACHANA,
+        "dual": Vacana.DVIVACHANA,
+        "plural": Vacana.BAHUVACHANA,
+    }
+    if isinstance(vachana, str) and vachana in aliases:
+        return aliases[vachana]
+    try:
+        return Vacana(vachana)
+    except (TypeError, ValueError):
+        raise ValueError("Unsupported vachana: {!r}".format(vachana))
+
+
+def _resolve_dhatu_profile(dhatu, pada, profile):
+    if not isinstance(profile, DhatuSpec):
+        raise TypeError("profile must be a DhatuSpec")
+    spec = profile
+    if spec.root != dhatu:
+        raise ValueError("profile root must match the requested dhatu")
+
+    if spec.pada != _coerce_pada(pada):
+        raise ValueError("profile pada must match the requested pada")
+    return spec
+
+
+def conjugate_verb(dhatu, lakara, pada, profile=None):
     
     """
     Sanskrit verbs conjugate based on:
@@ -380,8 +489,30 @@ def conjugate_verb(dhatu, lakara, pada):
     :param dhatu: Sanskrit root verb (e.g., 'गम्')
     :param lakara: Tense (लकारः) - e.g., 'लट्' (Present), 'लङ्' (Past), 'लृट्' (Future)
     :param pada: Pada type - 'परस्मैपद' or 'आत्मनेपद'
+    :param profile: Optional dhatu metadata enabling all ten lakaras
     :return: Conjugation table
     """
+
+    if profile is not None:
+        spec = _resolve_dhatu_profile(dhatu, pada, profile)
+        forms = conjugate_table(spec, _coerce_lakara(lakara))
+        return {
+            "प्रथमपुरुषः (Third Person)": [
+                forms[Purusha.PRATHAMA][number] for number in (
+                    Vacana.EKAVACHANA, Vacana.DVIVACHANA, Vacana.BAHUVACHANA
+                )
+            ],
+            "मध्यमपुरुषः (Second Person)": [
+                forms[Purusha.MADHYAMA][number] for number in (
+                    Vacana.EKAVACHANA, Vacana.DVIVACHANA, Vacana.BAHUVACHANA
+                )
+            ],
+            "उत्तमपुरुषः (First Person)": [
+                forms[Purusha.UTTAMA][number] for number in (
+                    Vacana.EKAVACHANA, Vacana.DVIVACHANA, Vacana.BAHUVACHANA
+                )
+            ],
+        }
 
     # Verb endings based on Tense and Pada
     endings = {
@@ -420,29 +551,39 @@ def conjugate_verb(dhatu, lakara, pada):
 
 # Sanskrit Verb Conjugation Generator for 10 Lakāras
 
-def conjugate_verb_all_lakaras(dhatu, pada):
+def conjugate_verb_all_lakaras(dhatu, pada, profile=None):
     """
-    Generates full conjugations for a given Sanskrit root (धातु) across all 10 लकाराः.
+    Generate a dhatu's conjugations. With a profile, use its metadata and any
+    root-specific overrides to generate all supported lakaras.
 
     :param dhatu: Sanskrit root verb (e.g., 'गम्')
     :param pada: Pada type - 'परस्मैपद' or 'आत्मनेपद'
+    :param profile: Optional metadata containing the dhatu's gana, pada, and stems
     :return: Dictionary of conjugations for each लकारः
 
-    In Sanskrit, verbs (धातु) conjugate based on लकारः (tense/mood):
-
-    लकारः (Tense/Mood)	English Equivalent	Example
-    लट् (Present)	Simple Present	गच्छति (He goes)
-    लङ् (Past)	Imperfect Past	अगच्छत् (He went)
-    लृट् (Future)	Simple Future	गमिष्यति (He will go)
-    लुट् (Periphrastic Future)	Definite Future	गन्ता (He is sure to go)
-    लृङ् (Conditional)	Hypothetical	गमिष्यत् (He would go)
-    लोट् (Imperative)	Command	गच्छतु (Let him go)
-    विधिलिङ् (Optative)	Potential	गच्छेत् (He may go)
-    आशिर्लिङ् (Benedictive)	Blessing/Wish	गच्छेयात् (May he go)
-    विद्यालिङ् (Subjunctive)	Hypothetical	गच्छेत् (He might go)
-    लुङ् (Aorist)	Simple Past	अगच्छत् (He went)
-
+    With a DhatuSpec profile, this uses the metadata-driven conjugation engine.
     """
+
+    if profile is not None:
+        spec = _resolve_dhatu_profile(dhatu, pada, profile)
+        return {
+            lakara.value: {
+                person_label: [
+                    forms[person][number]
+                    for number in (
+                        Vacana.EKAVACHANA,
+                        Vacana.DVIVACHANA,
+                        Vacana.BAHUVACHANA,
+                    )
+                ]
+                for person, person_label in (
+                    (Purusha.PRATHAMA, "प्रथमपुरुषः (Third Person)"),
+                    (Purusha.MADHYAMA, "मध्यमपुरुषः (Second Person)"),
+                    (Purusha.UTTAMA, "उत्तमपुरुषः (First Person)"),
+                )
+            }
+            for lakara, forms in conjugate_all_lakaras(spec).items()
+        }
 
     # Define endings for each लकारः (tense/mood)
     lakara_endings = {
@@ -496,7 +637,7 @@ def conjugate_verb_all_lakaras(dhatu, pada):
     return all_conjugations
 
 # Verb conjugation generator with all 10 लकाराः
-def generate_sanskrit_word(dhatu, lakara, purusha, vachana, pada):
+def generate_sanskrit_word(dhatu, lakara, purusha, vachana, pada, profile=None):
     """
     Generates a Sanskrit word using a root (धातु), tense/mood (लकार), person (पुरुष),
     number (वचन), and voice (परस्मैपद/आत्मनेपद).
@@ -509,8 +650,18 @@ def generate_sanskrit_word(dhatu, lakara, purusha, vachana, pada):
     :param purusha: Person ('प्रथम' (3rd), 'मध्यम' (2nd), 'उत्तम' (1st))
     :param vachana: Number ('एकवचन', 'द्विवचन', 'बहुवचन')
     :param pada: Pada type ('परस्मैपद' or 'आत्मनेपद')
+    :param profile: Optional dhatu metadata enabling all ten lakaras
     :return: Generated Sanskrit word with sandhi applied
     """
+
+    if profile is not None:
+        spec = _resolve_dhatu_profile(dhatu, pada, profile)
+        return conjugate(
+            spec,
+            _coerce_lakara(lakara),
+            _coerce_purusha(purusha),
+            _coerce_vacana(vachana),
+        )
     
     # Define suffixes for all 10 लकाराः (Tenses/Moods)
     verb_suffixes = {

@@ -163,18 +163,48 @@ def generate_noun_forms(noun: str, gender: str):
     
     return declensions
 
-def generate_verb_forms(dhatu: str, pada: str, lakara: str):
+def generate_verb_forms(dhatu: str, pada: str, lakara: str, profile=None):
     """
     Generate all conjugated forms of a verb root (धातु) for given लकार.
     
     Args:
         dhatu (str): The verb root (धातु)
         pada (str): Voice of the verb ('p' for परस्मैपद, 'a' for आत्मनेपद)
-        lakara (str): Tense/Mood ('lat' for लट्, 'lot' for लोट्, etc.)
+        lakara (str): A supported lakara, such as 'lat'/'लट्' or 'lot'/'लोट्'
+        profile (DhatuSpec, optional): Metadata for dynamic all-lakara generation
     
     Returns:
-        dict: A dictionary containing all conjugated forms organized by person and number
+        dict: Forms organized by person and number
+
+    The legacy form supports लट् and लोट् without a profile. Other lakaras require
+    a DhatuSpec profile.
     """
+    if profile is not None:
+        from . import generate_sanskrit_word
+        return {
+            person: {
+                number: generate_sanskrit_word(
+                    dhatu, lakara, person, number, pada, profile=profile
+                )
+                for number in ("एकवचन", "द्विवचन", "बहुवचन")
+            }
+            for person in ("प्रथम", "मध्यम", "उत्तम")
+        }
+
+    legacy_lakara = {
+        "lat": "lat",
+        "लट्": "lat",
+        "lot": "lot",
+        "लोट्": "lot",
+    }
+    if lakara not in legacy_lakara:
+        raise ValueError(
+            "A dhatu profile with per-lakara stems is required for {}".format(
+                lakara
+            )
+        )
+    lakara = legacy_lakara[lakara]
+
     # Persons (पुरुष)
     persons = {
         1: "प्रथम",  # Third person

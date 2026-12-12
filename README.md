@@ -17,8 +17,9 @@ This Python module provides functions to handle and manipulate various aspects o
    - The **sandhi_vechheda** function splits joined words based on common Sandhi rules and returns their components.
    
 4. **Verb Conjugation**:
-   - The module supports **simplified verb conjugation** in the **present** and **past** tenses for **first** and **third-person singular/plural** forms.
-   - This function uses basic rules of conjugation for Sanskrit verbs and can be extended for more complex verb forms (e.g., future, conditional, etc.).
+   - A metadata-driven conjugator generates full person/number tables across the ten traditional lakāras for a dhātu's configured pada (Parasmaipada or Ātmanepada).
+   - Built-in dhātu metadata can be used directly, and `DhatuSpec` supports gana, pada, it-status, stem overrides, and explicit irregular forms.
+   - Results are rule-based approximations; irregular roots and forms may need root-specific metadata.
 
 5. **Noun Declension**:
    - The **declense_noun** function provides simplified declension for a noun based on the **nominative case** and **singular/plural** forms.
@@ -48,14 +49,71 @@ print(sanskrit_grammar.apply_upasarga("धार", "प्र"))
 print(sanskrit_grammar.apply_pratyaya("धार", "-त्र"))
 # Output: धारत्र
 
-# Conjugate verb in present tense, 3rd person, plural
-print(sanskrit_grammar.conjugate_verb("गच्छ", "present", "3rd", "plural"))
-# Output: गच्छन्ति
-
 # Generate a word by applying Upasarga and Pratyaya to a root word
 print(sanskrit_grammar.generate_sanskrit_word("धार", "प्र", "-त्र"))
 # Output: प्रधारत्र
 ```
+
+### Lakāra conjugation
+
+Use the dedicated `sanskrit_lakar` API to generate one form, a complete
+3-person × 3-number table, or all ten lakāra tables:
+
+```python
+from sanskrit_grammar.sanskrit_lakar import (
+    Lakara,
+    Purusha,
+    Vacana,
+    conjugate,
+    conjugate_all_lakaras,
+    get_dhatu,
+)
+
+bhu = get_dhatu("भू")
+
+print(conjugate(bhu, Lakara.LAT, Purusha.PRATHAMA, Vacana.EKAVACHANA))
+# भवति
+
+all_forms = conjugate_all_lakaras(bhu)
+present_table = all_forms[Lakara.LAT]
+print(present_table[Purusha.PRATHAMA][Vacana.BAHUVACHANA])
+# भवन्ति
+```
+
+The ten available enum members are `LAT` (लट्), `LIT` (लिट्), `LUT` (लुट्),
+`LRIT` (लृट्), `LOT` (लोट्), `LANG` (लङ्), `VIDHILING` (विधिलिङ्), `LUNG`
+(लुङ्), `LRING` (लृङ्), and `ASHIRLING` (आशीर्लिङ्). `ALL_LAKARAS` lists the
+complete set; `SCHOOL_LAKARAS` lists the five commonly taught lakāras.
+
+For a new regular root, provide its gana and pada. Irregular or class-specific
+roots can supply stem overrides or exact forms with `DhatuSpec`:
+
+```python
+from sanskrit_grammar.sanskrit_lakar import (
+    Gana,
+    ItStatus,
+    Lakara,
+    Pada,
+    Purusha,
+    Vacana,
+    conjugate,
+    make_dhatu,
+)
+
+path_root = make_dhatu(
+    "पठ्",
+    gana=Gana.BHVADI,
+    pada=Pada.PARASMAIPADA,
+    it_status=ItStatus.ANIT,
+)
+print(conjugate(path_root, Lakara.LAT, Purusha.PRATHAMA, Vacana.EKAVACHANA))
+# पठति
+```
+
+For compatibility, the top-level `conjugate_verb`, `conjugate_verb_all_lakaras`,
+and `generate_sanskrit_word` functions also accept a `DhatuSpec` through their
+`profile=` parameter. See the [lakāra API documentation](docs/source/modules/sanskrit_lakar.rst)
+for the metadata fields and details.
 
 ### Morphological analysis
 
@@ -97,7 +155,7 @@ no known suffix is found.
 ---
 
 ### Potential Improvements:
-- **Extended Conjugation**: Handle more verb tenses, moods, and persons (future tense, conditional mood, etc.).
+- **Expanded Dhātu Coverage**: Add and validate more root-specific metadata, especially for irregular and less-common forms.
 - **Complete Declension**: Implement full noun declension for all cases and genders.
 - **Advanced Sandhi**: Improve Sandhi and Sandhi Vechheda to handle more complex forms, including exceptions and advanced rules.
 - **Integrating with NLP tools**: The module can be integrated with other NLP libraries for tokenization, morphological analysis, etc.

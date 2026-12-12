@@ -73,6 +73,7 @@ Contents
    modules/morphology
    modules/samasa
    modules/sanskrit_hindi_accessor
+   modules/sanskrit_lakar
 
 API Reference
 ------------

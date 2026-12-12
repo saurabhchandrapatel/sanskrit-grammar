@@ -110,3 +110,7 @@ __pypackages__/
 
 sanskrit_hindi_dict.db
 test_sanskrit_hindi_dict.db
+
+
+rule.md
+release-dist/

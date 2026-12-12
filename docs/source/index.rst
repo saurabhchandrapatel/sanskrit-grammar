@@ -71,6 +71,7 @@ Contents
    modules/ashtadhyayi_simulator
    modules/NNExpression
    modules/morphology
+   modules/shabd_roop
    modules/samasa
    modules/sanskrit_hindi_accessor
    modules/sanskrit_lakar

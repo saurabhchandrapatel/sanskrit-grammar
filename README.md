@@ -115,6 +115,27 @@ and `generate_sanskrit_word` functions also accept a `DhatuSpec` through their
 `profile=` parameter. See the [lakāra API documentation](docs/source/modules/sanskrit_lakar.rst)
 for the metadata fields and details.
 
+### Śabdarūpa declension
+
+The separate `shabd_roop` engine generates the eight-case, three-number
+paradigms for masculine a-stems, feminine ā-stems, and neuter a-stems:
+
+```python
+from sanskrit_grammar.shabd_roop import Linga, generate_shabd_roop
+
+forms = generate_shabd_roop("बालक", Linga.PULLINGA)
+print(forms["प्रथमा"]["एकवचन"])
+# बालकः
+print(forms["सम्बोधन"]["एकवचन"])
+# हे बालक!
+```
+
+Use the stem with its normal spelling: masculine/neuter a-stems such as
+`बालक` and `फल` have no written final vowel, while feminine ā-stems such as
+`लता` end in `ा`. The engine also applies ṇatva to forms such as रामेण and
+रामाणाम् when the stem triggers that rule. These are the initial supported
+patterns; other stem classes and irregular paradigms are not yet included.
+
 ### Morphological analysis
 
 The analyzer uses a small built-in sample of roots, prefixes, and suffixes.
